@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Signup{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="container auth-shell">
+    <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="muted-text">Join FestNest and start registering for your campus events.</p>
+
+        {% if messages %}
+            <div class="message-list">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" autocomplete="username" minlength="3" required>
+            <input type="password" name="password" placeholder="Password (min 8 chars)" autocomplete="new-password" minlength="8" required>
+            <button type="submit" class="cta-btn auth-submit">Signup</button>
+        </form>
+
+        <p class="auth-link">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

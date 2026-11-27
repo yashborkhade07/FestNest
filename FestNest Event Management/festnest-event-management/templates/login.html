@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="container auth-shell">
+    <div class="auth-card">
+        <h2>Login</h2>
+        <p class="muted-text">Access your FestNest account to register for events.</p>
+
+        {% if messages %}
+            <div class="message-list">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form" id="loginForm" autocomplete="off">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <input type="password" name="password" placeholder="Password" autocomplete="new-password" required>
+            <button type="submit" class="cta-btn auth-submit">Login</button>
+        </form>
+
+        <p class="auth-link"><a href="{% url 'forgot_password_options' %}">Forgot Password?</a></p>
+        <p class="auth-link">Don't have an account? <a href="{% url 'signup' %}">Signup</a></p>
+    </div>
+</div>
+<script>
+(() => {
+    const form = document.getElementById('loginForm');
+    if (!form) return;
+
+    const clearFields = () => {
+        const username = form.querySelector('input[name="username"]');
+        const password = form.querySelector('input[name="password"]');
+        if (username) username.value = '';
+        if (password) password.value = '';
+    };
+
+    window.addEventListener('pageshow', clearFields);
+    clearFields();
+})();
+</script>
+{% endblock %}

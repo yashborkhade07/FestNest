@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FestNest{% endblock %}
+
+{% block content %}
+{% if search_query %}
+<section id="search-results" class="carousel-section search-results-section">
+    <div class="container">
+        <h2>Search Results for "{{ search_query }}"</h2>
+        <p class="search-meta">{{ result_count }} event{{ result_count|pluralize }} found</p>
+        <p class="search-meta"><a href="{% url 'home' %}" class="clear-search-btn">Clear Search</a></p>
+
+        <div class="carousel-track">
+            {% for event in searched_events %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ event.get_category_display }}</span>
+                    <span class="date-pill">{{ event.date }}</span>
+                </div>
+
+                <h3>{{ event.title }}</h3>
+                <p class="upcoming-desc">{{ event.description|truncatechars:95 }}</p>
+                {% if event.is_team_event %}
+                    <p class="team-status-row">
+                        {% if event.id in submitted_team_event_ids %}
+                            <span class="team-status-pill submitted">Submitted</span>
+                        {% elif event.id in user_team_event_ids %}
+                            <span class="team-status-pill progress">In Progress</span>
+                        {% else %}
+                            <span class="team-status-pill open">Open</span>
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn">View Details</a>
+                    {% if user.is_authenticated %}
+                        {% if event.is_team_event %}
+                            {% if event.id in submitted_team_event_ids %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Team Enrolled</a>
+                            {% elif event.id in user_team_event_ids %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Continue Team</a>
+                            {% else %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Create/Join Team</a>
+                            {% endif %}
+                        {% else %}
+                            {% if event.id in registered_event_ids %}
+                                <form method="post" action="{% url 'unregister_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}?q={{ search_query|urlencode }}#search-results">
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Drop</button>
+                                </form>
+                            {% elif event.id in waitlisted_event_ids %}
+                                <form method="post" action="{% url 'unregister_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}?q={{ search_query|urlencode }}#search-results">
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Leave Waitlist</button>
+                                </form>
+                            {% else %}
+                                <form method="post" action="{% url 'register_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Enroll</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        {% if event.is_team_event %}
+                            <a href="{% url 'login' %}" class="cta-btn upcoming-btn alt">Login for Team</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="cta-btn upcoming-btn alt">Login to Enroll</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">No matching events found</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="hero">
+    <div class="container">
+        <h1>Welcome to FestNest - Celebrate, Compete, Connect</h1>
+        <p>Your one-stop hub for cultural, technical, sports, NSS, and more campus events.</p>
+
+        <div class="hero-buttons">
+            <a href="#event-categories" class="cta-btn">Get Started</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_registrations' %}" class="cta-btn secondary">Join Now</a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="cta-btn secondary">Join Now</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<main id="event-categories" class="container">
+    <section class="card-grid">
+        <a href="{% url 'category' 'cultural' %}" class="card" style="background-image: url('{% static 'images/cultural.jpg' %}');">
+            <h3>Cultural Events</h3>
+            <p>Experience music, dance, drama, and more vibrant performances.</p>
+        </a>
+
+        <a href="{% url 'category' 'technical' %}" class="card" style="background-image: url('{% static 'images/tech.jpg' %}');">
+            <h3>Technical Events</h3>
+            <p>Compete in coding challenges and innovate solutions.</p>
+        </a>
+
+        <a href="{% url 'category' 'sports' %}" class="card" style="background-image: url('{% static 'images/sports.jpg' %}');">
+            <h3>Sports</h3>
+            <p>Show your skills in exciting sports tournaments.</p>
+        </a>
+
+        <a href="{% url 'category' 'nss' %}" class="card" style="background-image: url('{% static 'images/nss.jpg' %}');">
+            <h3>NSS</h3>
+            <p>Join initiatives to serve the community and make a difference.</p>
+        </a>
+
+        <a href="{% url 'category' 'other' %}" class="card" style="background-image: linear-gradient(135deg, rgba(17,24,39,0.78), rgba(29,78,216,0.68));">
+            <h3>Other</h3>
+            <p>Explore workshops, talks, exhibitions, and special events.</p>
+        </a>
+    </section>
+</main>
+
+<section id="upcoming-events" class="carousel-section upcoming-section">
+    <div class="container">
+        <div class="upcoming-section-head">
+            <h2>Upcoming Events</h2>
+            <p>Discover what is next and register in a click.</p>
+        </div>
+
+        <div class="carousel-track upcoming-track">
+            {% for event in upcoming_events %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ event.get_category_display }}</span>
+                    <span class="date-pill">{{ event.date }}</span>
+                </div>
+
+                <h3>{{ event.title }}</h3>
+                <p class="upcoming-desc">{{ event.description|truncatechars:95 }}</p>
+                {% if event.is_team_event %}
+                    <p class="team-status-row">
+                        {% if event.id in submitted_team_event_ids %}
+                            <span class="team-status-pill submitted">Submitted</span>
+                        {% elif event.id in user_team_event_ids %}
+                            <span class="team-status-pill progress">In Progress</span>
+                        {% else %}
+                            <span class="team-status-pill open">Open</span>
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn">View Details</a>
+                    {% if user.is_authenticated %}
+                        {% if event.is_team_event %}
+                            {% if event.id in submitted_team_event_ids %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Team Enrolled</a>
+                            {% elif event.id in user_team_event_ids %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Continue Team</a>
+                            {% else %}
+                                <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn alt">Create/Join Team</a>
+                            {% endif %}
+                        {% else %}
+                            {% if event.id in registered_event_ids %}
+                                <form method="post" action="{% url 'unregister_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}#upcoming-events">
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Drop</button>
+                                </form>
+                            {% elif event.id in waitlisted_event_ids %}
+                                <form method="post" action="{% url 'unregister_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}#upcoming-events">
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Leave Waitlist</button>
+                                </form>
+                            {% else %}
+                                <form method="post" action="{% url 'register_event' event.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="cta-btn upcoming-btn alt">Enroll</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        {% if event.is_team_event %}
+                            <a href="{% url 'login' %}" class="cta-btn upcoming-btn alt">Login for Team</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="cta-btn upcoming-btn alt">Login to Enroll</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">No events available</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer>
+    <div class="footer-container">
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">FAQs</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>Email: support@festnest.com</p>
+            <p>Helpline: +91-XXXXXXXXXX</p>
+        </div>
+
+        <div class="footer-section">
+            <h4>Follow Us</h4>
+            <div class="social-icons">
+                <span>Link</span>
+                <span>Photo</span>
+                <span>Bird</span>
+            </div>
+        </div>
+    </div>
+
+    <p class="footer-bottom">© 2025 FestNest. All Rights Reserved.</p>
+</footer>
+{% endblock %}

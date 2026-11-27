@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}My Registrations{% endblock %}
+{% block body_class %}detail-page{% endblock %}
+
+{% block content %}
+<section class="carousel-section registrations-section">
+    <div class="container">
+        <h2>My Active Individual Registrations</h2>
+
+        {% if messages %}
+            <div class="message-list centered-message-list">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="carousel-track">
+            {% for event in active_events %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ event.get_category_display }}</span>
+                    <span class="date-pill">{{ event.date }}</span>
+                </div>
+
+                <h3>{{ event.title }}</h3>
+                <p class="upcoming-desc">{{ event.description|truncatechars:95 }}</p>
+
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' event.id %}" class="cta-btn upcoming-btn">View Details</a>
+                    <form method="post" action="{% url 'unregister_event' event.id %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="cta-btn upcoming-btn alt">Drop</button>
+                    </form>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">You have no active registrations.</p>
+            {% endfor %}
+        </div>
+
+        <h2 style="margin-top: 24px;">My Active Team Registrations</h2>
+        <div class="carousel-track">
+            {% for team in active_team_registrations %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ team.event.get_category_display }}</span>
+                    <span class="date-pill">{{ team.event.date }}</span>
+                </div>
+                <h3>{{ team.event.title }}</h3>
+                <p class="upcoming-desc">
+                    Team: <strong>{{ team.name }}</strong><br>
+                    Leader: {{ team.leader.username }}<br>
+                    Members: {{ team.member_count }}
+                </p>
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' team.event.id %}" class="cta-btn upcoming-btn">View Team</a>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">No active team registrations.</p>
+            {% endfor %}
+        </div>
+
+        <h2 style="margin-top: 24px;">My Teams In Progress</h2>
+        <div class="carousel-track">
+            {% for team in active_teams_in_progress %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ team.event.get_category_display }}</span>
+                    <span class="date-pill">{{ team.event.date }}</span>
+                </div>
+                <h3>{{ team.event.title }}</h3>
+                <p class="upcoming-desc">
+                    Team: <strong>{{ team.name }}</strong><br>
+                    Invite Code: {{ team.join_code }}<br>
+                    Members: {{ team.member_count }} / {{ team.event.max_team_size }}
+                </p>
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' team.event.id %}" class="cta-btn upcoming-btn">Continue Team</a>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">No teams in progress.</p>
+            {% endfor %}
+        </div>
+
+        <h2 style="margin-top: 24px;">My Waitlist</h2>
+        <div class="carousel-track">
+            {% for entry in waitlisted_entries %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ entry.event.get_category_display }}</span>
+                    <span class="date-pill">{{ entry.event.date }}</span>
+                </div>
+
+                <h3>{{ entry.event.title }}</h3>
+                <p class="upcoming-desc">{{ entry.event.description|truncatechars:95 }}</p>
+
+                <div class="upcoming-actions">
+                    <a href="{% url 'event_detail' entry.event.id %}" class="cta-btn upcoming-btn">View Details</a>
+                    <form method="post" action="{% url 'unregister_event' entry.event.id %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="cta-btn upcoming-btn alt">Leave Waitlist</button>
+                    </form>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-text">You are not on any waitlist.</p>
+            {% endfor %}
+        </div>
+
+        <h2 style="margin-top: 24px;">Past Individual Registrations</h2>
+        <div class="carousel-track">
+            {% for event in past_events %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ event.get_category_display }}</span>
+                    <span class="date-pill">{{ event.date }}</span>
+                </div>
+
+                <h3>{{ event.title }}</h3>
+                <p class="upcoming-desc">{{ event.description|truncatechars:95 }}</p>
+                <p class="registration-note">Event Completed</p>
+            </article>
+            {% empty %}
+            <p class="empty-text">No past registrations yet.</p>
+            {% endfor %}
+        </div>
+
+        <h2 style="margin-top: 24px;">Past Team Registrations</h2>
+        <div class="carousel-track">
+            {% for team in past_team_registrations %}
+            <article class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="category-pill">{{ team.event.get_category_display }}</span>
+                    <span class="date-pill">{{ team.event.date }}</span>
+                </div>
+                <h3>{{ team.event.title }}</h3>
+                <p class="upcoming-desc">
+                    Team: <strong>{{ team.name }}</strong><br>
+                    Leader: {{ team.leader.username }}<br>
+                    Members: {{ team.member_count }}
+                </p>
+                <p class="registration-note">Event Completed</p>
+            </article>
+            {% empty %}
+            <p class="empty-text">No past team registrations.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
